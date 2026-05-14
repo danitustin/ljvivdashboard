@@ -1,13 +1,661 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/ljvivdashboard/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LJViv Dashboard</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LJV Fund IV — Pacing Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#0c0e14;--s1:#141720;--s2:#1a1e2a;--s3:#212533;--bd:#282d3e;--t:#e6e8ee;--td:#6b7190;--tm:#959ab4;--blue:#5b7fff;--green:#34d399;--amber:#f59e0b;--red:#ef4444;--teal:#2dd4bf;--purple:#a78bfa}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--t);padding:24px 28px;line-height:1.5;min-height:100vh}
+.hdr{margin-bottom:24px}
+.hdr h1{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.hdr .meta{color:var(--td);font-size:12px;margin-top:3px;display:flex;gap:14px;flex-wrap:wrap}
+.kpi-bar{display:flex;gap:1px;background:var(--bd);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.kpi{flex:1;background:var(--s1);padding:14px 16px}
+.kpi:first-child{border-radius:10px 0 0 10px}.kpi:last-child{border-radius:0 10px 10px 0}
+.kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--td);margin-bottom:3px}
+.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11px;color:var(--td);margin-top:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:14px}
+.card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.card-title{font-size:14px;font-weight:600}
+.card-pct{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.card-sub{font-size:11px;color:var(--td)}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.row:last-child{margin-bottom:0}
+.row-label{width:90px;flex-shrink:0}
+.row-name{font-size:12px;font-weight:600}
+.row-detail{font-size:10px;color:var(--td);font-variant-numeric:tabular-nums}
+.row-bars{flex:1;min-width:0}
+.row-stats{display:flex;justify-content:space-between;font-size:10px;color:var(--td);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--s3);border-radius:4px;overflow:hidden;position:relative;display:flex}
+.bar-fill{height:100%;min-width:2px}
+.bar-fill:first-child{border-radius:4px 0 0 4px}
+.bar-fill:last-child{border-radius:0 4px 4px 0}
+.bar-fill:only-child{border-radius:4px}
+.bar-pipeline{opacity:0.4;background-image:repeating-linear-gradient(135deg,transparent,transparent 2px,rgba(255,255,255,0.15) 2px,rgba(255,255,255,0.15) 4px) !important}
+.bar-whatif{opacity:0.55;background-image:repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(255,255,255,0.25) 3px,rgba(255,255,255,0.25) 5px) !important}
+.row-pct{width:44px;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0}
+.note{background:var(--s2);border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:8px 12px;font-size:11px;color:var(--tm);margin-top:10px}
+.panel{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:14px}
+.panel-t{font-size:13px;font-weight:600;margin-bottom:2px}
+.panel-s{font-size:11px;color:var(--td);margin-bottom:12px}
+.conc-list{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.conc-list-title{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--td);font-weight:500;margin-bottom:6px}
+.conc-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:11px}
+.conc-item{display:flex;justify-content:space-between}
+.conc-item span:last-child{color:var(--tm);font-variant-numeric:tabular-nums}
+.sub-hdr{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--td);margin-bottom:8px;font-weight:500}
+.divider{margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--bd)}
+.pipe-table{font-size:12px}
+.pipe-row{display:grid;grid-template-columns:1.8fr 1fr .7fr 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);align-items:center}
+.pipe-row:last-child{border-bottom:none}
+.pipe-header{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--td);font-weight:500;border-bottom:1px solid var(--bd);padding-bottom:8px}
+.pipe-name{font-weight:500}
+.pipe-type{color:var(--tm);font-size:11px}
+.pipe-amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.pipe-status{text-align:right;font-size:11px;font-weight:600}
+.pipe-chip{display:inline-block;border:1px solid;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:500}
+/* What-if simulator */
+.wif{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:14px}
+.wif-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.wif-sub{font-size:11px;color:var(--td);margin-bottom:14px}
+.wif-form{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.wif-form label{font-size:10px;color:var(--td);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px}
+.wif-form select,.wif-form input{background:var(--s2);border:1px solid var(--bd);color:var(--t);padding:7px 10px;border-radius:6px;font-size:12px;outline:none}
+.wif-form select:focus,.wif-form input:focus{border-color:var(--blue)}
+.wif-form select{min-width:140px}
+.wif-form input{width:100px}
+.wif-btn{padding:7px 14px;border-radius:6px;border:1px solid var(--bd);cursor:pointer;font-size:12px;font-weight:500}
+.wif-add{background:var(--blue);color:#fff;border-color:var(--blue)}
+.wif-add:hover{opacity:0.9}
+.wif-clear{background:transparent;color:var(--td);margin-left:4px}
+.wif-clear:hover{color:var(--t);border-color:var(--tm)}
+.wif-list{margin-top:8px}
+.wif-deal{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;margin-bottom:4px;border-radius:6px;background:var(--s2);font-size:11px}
+.wif-deal span{color:var(--tm)}
+.wif-deal b{color:var(--t)}
+.wif-rm{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:0 4px}
+.wif-rm:hover{color:var(--red)}
+.wif-impact{margin-top:10px;padding:10px 12px;background:var(--s2);border-radius:6px;font-size:11px;color:var(--tm);display:none}
+.wif-impact b{color:var(--t)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>LJV Fund IV — Portfolio Construction Pacing</h1>
+  <div class="meta">
+    <span>$181.8M Committed</span><span>~$155M Investable</span><span>Vintage 2024</span>
+    <span>As of May 13, 2026</span><span>Source: Airtable + Notion (live)</span>
+  </div>
+</div>
+
+<div class="kpi-bar">
+  <div class="kpi"><div class="l">Deployed</div><div class="v" id="kpi-deployed">$134.2M</div><div class="s" id="kpi-deployed-sub">$119.2M closed + $15.0M pending</div></div>
+  <div class="kpi"><div class="l">Remaining</div><div class="v" id="kpi-remaining">$20.8M</div><div class="s" id="kpi-remaining-sub">13.4% dry powder</div></div>
+  <div class="kpi"><div class="l">Early Stage</div><div class="v" id="kpi-es" style="color:var(--green)">94.1%</div><div class="s" id="kpi-es-sub">$90.9M of $96.6M deployed</div></div>
+  <div class="kpi"><div class="l">Reserves / Conc.</div><div class="v" id="kpi-conc" style="color:var(--amber)">74.1%</div><div class="s" id="kpi-conc-sub">$43.3M of $58.4M deployed</div></div>
+</div>
+
+<div style="display:flex;gap:16px;align-items:center;margin-bottom:14px;padding:0 2px">
+  <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--td)"><div style="width:24px;height:6px;background:var(--blue);border-radius:3px"></div> Closed</div>
+  <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--td)"><div style="width:24px;height:6px;border-radius:3px;opacity:0.4;background:var(--blue);background-image:repeating-linear-gradient(135deg,transparent,transparent 2px,rgba(255,255,255,0.15) 2px,rgba(255,255,255,0.15) 4px)"></div> Pending close</div>
+  <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--td)" id="legend-whatif" class="hidden"><div style="width:24px;height:6px;border-radius:3px;opacity:0.55;background:var(--blue);background-image:repeating-linear-gradient(90deg,transparent,transparent 3px,rgba(255,255,255,0.25) 3px,rgba(255,255,255,0.25) 5px)"></div> What-if scenario</div>
+</div>
+
+<!-- WHAT-IF SIMULATOR -->
+<div class="wif">
+  <div class="wif-title">What-If Scenario Builder</div>
+  <div class="wif-sub">Add hypothetical deals to see how they'd affect pacing. All bars update in real-time.</div>
+  <div class="wif-form">
+    <div>
+      <label>Check Type</label>
+      <select id="wif-type">
+        <option value="core">Core</option>
+        <option value="noncore">Non-core</option>
+        <option value="wayfinder">Wayfinder</option>
+        <option value="scout">Scout</option>
+        <option value="prea_followon">Pre-A Follow-on</option>
+        <option value="conc_initial">Concentration (initial)</option>
+        <option value="conc_followon">Concentration (follow-on)</option>
+      </select>
+    </div>
+    <div>
+      <label>$ Per Deal</label>
+      <input type="text" id="wif-amount" value="2,000,000" placeholder="2,000,000">
+    </div>
+    <div>
+      <label># Deals</label>
+      <input type="number" id="wif-count" value="1" min="1" max="50" style="width:60px">
+    </div>
+    <button class="wif-btn wif-add" onclick="addScenario()">+ Add</button>
+    <button class="wif-btn wif-clear" onclick="clearScenarios()">Reset</button>
+  </div>
+  <div id="wif-list" class="wif-list"></div>
+  <div id="wif-impact" class="wif-impact"></div>
+</div>
+
+<div class="grid2">
+  <!-- EARLY STAGE -->
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title">Early Stage</div><div class="card-sub">62% of capital · $96.6M budget</div></div>
+      <div style="text-align:right"><div class="card-pct" id="es-pct" style="color:var(--green)">94.1%</div><div class="card-sub" id="es-sub">$90.9M / $96.6M</div></div>
+    </div>
+
+    <div class="sub-hdr" id="es-init-hdr">Initial Deploy — $86.7M / $86.1M = 100.7%</div>
+
+    <div class="row" id="row-core">
+      <div class="row-label"><div class="row-name">Core</div><div class="row-detail">32/27 deals · $60.5M budget</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-core">$53.4M closed + $5.0M pending</span><span id="rem-core" >$2.1M left</span></div>
+        <div class="bar" id="bar-core"><div class="bar-fill" style="width:88.2%;background:var(--green)"></div><div class="bar-fill bar-pipeline" style="width:8.3%;background:var(--green)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-core" style="color:var(--green)">96%</div>
+    </div>
+
+    <div class="row" id="row-noncore">
+      <div class="row-label"><div class="row-name">Non-core</div><div class="row-detail">41/22 deals · $16.6M</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-noncore">$19.7M closed + $1.9M pending</span><span id="rem-noncore" style="color:var(--red)">$5.0M over</span></div>
+        <div class="bar" id="bar-noncore"><div class="bar-fill" style="width:100.0%;background:var(--red)"></div><div class="bar-fill bar-pipeline" style="width:0.0%;background:var(--red)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-noncore" style="color:var(--red)">130%</div>
+    </div>
+
+    <div class="row" id="row-wayfinder">
+      <div class="row-label"><div class="row-name">Wayfinder</div><div class="row-detail">60/180 deals · $8.0M</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-wayfinder">$6.0M closed + $100K pending</span><span id="rem-wayfinder" >$1.9M left</span></div>
+        <div class="bar" id="bar-wayfinder"><div class="bar-fill" style="width:74.5%;background:var(--green)"></div><div class="bar-fill bar-pipeline" style="width:1.2%;background:var(--green)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-wayfinder" style="color:var(--green)">76%</div>
+    </div>
+
+    <div class="row" id="row-scout">
+      <div class="row-label"><div class="row-name">Scout</div><div class="row-detail">35/50 deals · $1.0M</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-scout">$660K closed + $65K pending</span><span id="rem-scout" >$275K left</span></div>
+        <div class="bar" id="bar-scout"><div class="bar-fill" style="width:66.0%;background:var(--amber)"></div><div class="bar-fill bar-pipeline" style="width:6.5%;background:var(--amber)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-scout" style="color:var(--amber)">72%</div>
+    </div>
+
+    <!-- Follow-on -->
+    <div class="sub-hdr divider" id="es-fo-hdr">Follow-on (flexible) — $4.2M / $10.5M = 39.9%</div>
+
+    <div class="row" id="row-prea">
+      <div class="row-label"><div class="row-name">Pre-A Follow-on</div><div class="row-detail">8 deals · $10.5M</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-prea">$1.2M closed + $3.0M pending</span><span id="rem-prea" >$6.3M left</span></div>
+        <div class="bar" id="bar-prea"><div class="bar-fill" style="width:11.2%;background:var(--red)"></div><div class="bar-fill bar-pipeline" style="width:28.7%;background:var(--red)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-prea" style="color:var(--red)">40%</div>
+    </div>
+
+    <!-- Effective Core Runway -->
+    <div class="sub-hdr divider">Effective Core Runway</div>
+
+    <div style="margin:12px 0">
+      <div style="font-size:24px;font-weight:700;color:var(--t)" id="runway-total">$8.5M</div>
+      <div style="font-size:11px;color:var(--tm)">effective capacity for new core checks</div>
+    </div>
+
+    <div style="height:12px;background:var(--s3);border-radius:6px;overflow:hidden;display:flex;margin-bottom:6px" id="runway-bar">
+      <div style="width:25.4%;background:var(--blue)"></div>
+      <div style="width:74.6%;background:var(--teal);opacity:0.7"></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--td);margin-bottom:8px" id="runway-labels">
+      <span>$2.1M Remaining Core budget (incl. graduates)</span>
+      <span>$6.3M Pre-A follow-on (flexible)</span>
+    </div>
+
+    <div class="note" id="runway-note">At ~$1.8M avg core check, runway supports ~4 additional investments. Pre-A follow-on dollars ($6.3M) can flex between follow-on investments and new initial core checks.</div>
+  </div>
+
+  <!-- CONCENTRATION -->
+  <div class="card">
+    <div class="card-hdr">
+      <div><div class="card-title">Reserves / Concentration</div><div class="card-sub">38% of capital · $58.4M budget</div></div>
+      <div style="text-align:right"><div class="card-pct" id="conc-pct" style="color:var(--amber)">74.1%</div><div class="card-sub" id="conc-sub">$43.3M / $58.4M</div></div>
+    </div>
+
+    <div class="sub-hdr" id="conc-init-hdr">Initial Concentration — $28.3M / $24.0M = 117.9%</div>
+
+    <div class="row" id="row-conc_i">
+      <div class="row-label"><div class="row-name">Initial</div><div class="row-detail">12/10 deals · $24.0M</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-conc_i">$23.3M closed + $5.0M pending</span><span id="rem-conc_i" style="color:var(--red)">$4.3M over</span></div>
+        <div class="bar" id="bar-conc_i"><div class="bar-fill" style="width:97.1%;background:var(--red)"></div><div class="bar-fill bar-pipeline" style="width:2.9%;background:var(--red)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-conc_i" style="color:var(--red)">118%</div>
+    </div>
+
+    <div class="sub-hdr divider" id="conc-fo-hdr">Follow-on Concentration — $15.0M / $34.4M = 43.6%</div>
+
+    <div class="row" id="row-conc_f">
+      <div class="row-label"><div class="row-name">Follow-on</div><div class="row-detail">1 deal · $34.4M</div></div>
+      <div class="row-bars">
+        <div class="row-stats"><span id="dep-conc_f">$15.0M deployed</span><span id="rem-conc_f" >$19.4M left</span></div>
+        <div class="bar" id="bar-conc_f"><div class="bar-fill" style="width:43.6%;background:var(--red)"></div></div>
+      </div>
+      <div class="row-pct" id="pct-conc_f" style="color:var(--red)">44%</div>
+    </div>
+
+    <div class="note">Substrate accounts for $15.0M of concentration follow-on ($3.0M initial + $15.0M follow-on of $18.0M total). $19.4M in follow-on reserves available for future concentration bets.</div>
+
+    <div class="conc-list">
+      <div class="conc-list-title">Concentration Positions</div>
+      <div class="conc-grid">
+        <div class="conc-item"><span>Substrate</span><span>$18.0M</span></div>
+        <div class="conc-item"><span>Solcoa</span><span>$5.0M</span></div>
+        <div class="conc-item"><span>Atlys</span><span>$5.0M</span></div>
+        <div class="conc-item"><span>Levels Health</span><span>$4.0M</span></div>
+        <div class="conc-item"><span>Forage</span><span>$3.0M</span></div>
+        <div class="conc-item"><span>Artemis</span><span>$3.0M</span></div>
+        <div class="conc-item"><span>Rainmaker</span><span>$2.0M</span></div>
+        <div class="conc-item"><span>BusRight</span><span>$1.3M</span></div>
+        <div class="conc-item"><span>General Matter</span><span>$1.0M</span></div>
+        <div class="conc-item"><span>OwnWell, Inc.</span><span>$1000K</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- PIPELINE (from Notion) -->
+<div class="card" style="margin-top:14px">
+  <div class="card-hdr">
+    <div><div class="card-title">Closing Pipeline</div><div class="card-sub">Deals in process · Source: Notion</div></div>
+    <div style="text-align:right"><div class="card-pct" style="color:var(--amber)">$15.0M</div><div class="card-sub">16 active deals</div></div>
+  </div>
+
+  <!-- Type breakdown bar -->
+  <div style="height:8px;background:var(--s3);border-radius:4px;overflow:hidden;display:flex;gap:1px;margin-bottom:10px">
+    <div style="width:33.3%;background:#5b7fff;height:100%;border-radius:2px" title="Core: $5.0M (2 deals)"></div><div style="width:33.3%;background:#2dd4bf;height:100%;border-radius:2px" title="Concentration: $5.0M (1 deals)"></div><div style="width:20.0%;background:#ef4444;height:100%;border-radius:2px" title="Pro-rata: $3.0M (3 deals)"></div><div style="width:12.3%;background:#f59e0b;height:100%;border-radius:2px" title="Non-core: $1.9M (5 deals)"></div>
+  </div>
+
+  <!-- Status chips -->
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+    <span class="pipe-chip" style="border-color:#34d399;color:#34d399">Docs signed · 2</span><span class="pipe-chip" style="border-color:#34d399;color:#34d399">Vector prep wire · 2</span><span class="pipe-chip" style="border-color:#5b7fff;color:#5b7fff">Legal negotiations · 1</span><span class="pipe-chip" style="border-color:#f59e0b;color:#f59e0b">Awaiting docs · 3</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">Not started · 3</span><span class="pipe-chip" style="border-color:#ef4444;color:#ef4444">On Hold · 6</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">TS signed · 1</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">Legal work · 1</span>
+  </div>
+
+  <!-- Deal table -->
+  <div class="pipe-table">
+    <div class="pipe-row pipe-header">
+      <div class="pipe-name">Company</div>
+      <div class="pipe-type">Type</div>
+      <div class="pipe-amt">Amount</div>
+      <div class="pipe-status">Status</div>
+    </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Solcoa</div>
+        <div class="pipe-type">Concentration</div>
+        <div class="pipe-amt">$5.0M</div>
+        <div class="pipe-status" style="color:#f59e0b">Awaiting docs</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Honcho</div>
+        <div class="pipe-type">Core</div>
+        <div class="pipe-amt">$3.0M</div>
+        <div class="pipe-status" style="color:#6b7190">TS signed</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Singularity</div>
+        <div class="pipe-type">Pro-rata</div>
+        <div class="pipe-amt">$2.7M</div>
+        <div class="pipe-status" style="color:#34d399">Docs signed</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Akroni</div>
+        <div class="pipe-type">Core</div>
+        <div class="pipe-amt">$2.0M</div>
+        <div class="pipe-status" style="color:#6b7190">Not started</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">ReynKo</div>
+        <div class="pipe-type">Non-core</div>
+        <div class="pipe-amt">$500K</div>
+        <div class="pipe-status" style="color:#6b7190">Not started</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Lucentia</div>
+        <div class="pipe-type">Non-core</div>
+        <div class="pipe-amt">$500K</div>
+        <div class="pipe-status" style="color:#6b7190">Not started</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">FF Trade School</div>
+        <div class="pipe-type">Non-core</div>
+        <div class="pipe-amt">$500K</div>
+        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Deal Flow Agent (Safe)</div>
+        <div class="pipe-type">Non-core</div>
+        <div class="pipe-amt">$350K</div>
+        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">AndrenaM</div>
+        <div class="pipe-type">Pro-rata</div>
+        <div class="pipe-amt">$250K</div>
+        <div class="pipe-status" style="color:#5b7fff">Legal negotiations</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Primer</div>
+        <div class="pipe-type">Wayfinder</div>
+        <div class="pipe-amt">$100K</div>
+        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Rainmaker (Fund IV)</div>
+        <div class="pipe-type">Pro-rata</div>
+        <div class="pipe-amt">$100K</div>
+        <div class="pipe-status" style="color:#34d399">Docs signed</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">RightNow AI</div>
+        <div class="pipe-type">Scout</div>
+        <div class="pipe-amt">$50K</div>
+        <div class="pipe-status" style="color:#f59e0b">Awaiting docs</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Brainstorm Therapeutics</div>
+        <div class="pipe-type">Scout</div>
+        <div class="pipe-amt">$15K</div>
+        <div class="pipe-status" style="color:#f59e0b">Awaiting docs</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Devin</div>
+        <div class="pipe-type">Wayfinder</div>
+        <div class="pipe-amt">TBD</div>
+        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Y/N</div>
+        <div class="pipe-type">Non-core</div>
+        <div class="pipe-amt">TBD</div>
+        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+      </div>
+      <div class="pipe-row">
+        <div class="pipe-name">Matt Woo’s company</div>
+        <div class="pipe-type">—</div>
+        <div class="pipe-amt">TBD</div>
+        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+      </div>
+  </div>
+
+  <div class="note" style="margin-top:12px">Pipeline amounts are included in the pacing numbers above. These deals are in process of closing and are tracked in Notion. Once fully closed, they will also appear in the Airtable actuals.</div>
+</div>
+
+<!-- TYPE + QUARTERLY -->
+<div class="grid2">
+  <div class="panel">
+    <div class="panel-t">Capital by Type</div>
+    <div class="panel-s">Dollars by investment classification</div>
+    <div id="tc" style="height:300px"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-t">Quarterly Deployment</div>
+    <div class="panel-s">Capital deployed per quarter ($M)</div>
+    <div id="qc" style="height:300px"></div>
+  </div>
+</div>
+
+<script>
+// ── Charts ──
+const tt={backgroundColor:'#141720',borderColor:'#282d3e',textStyle:{color:'#e6e8ee',fontSize:11}};
+
+echarts.init(document.getElementById('tc')).setOption({
+  tooltip:{trigger:'item',...tt,formatter:'{b}: ${c}M ({d}%)'},
+  series:[{type:'pie',radius:['38%','68%'],center:['50%','52%'],
+    itemStyle:{borderRadius:4,borderColor:'#141720',borderWidth:2},
+    label:{color:'#e6e8ee',fontSize:10,formatter:'{b}\n${c}M'},
+    labelLine:{lineStyle:{color:'#3a3d4a'}},
+    data:[{"value": 58.4, "name": "Core", "itemStyle": {"color": "#5b7fff"}}, {"value": 28.3, "name": "Concentration", "itemStyle": {"color": "#2dd4bf"}}, {"value": 21.6, "name": "Non-core", "itemStyle": {"color": "#f59e0b"}}, {"value": 15.0, "name": "Conc Follow-on", "itemStyle": {"color": "#14b8a6"}}, {"value": 6.1, "name": "Wayfinder", "itemStyle": {"color": "#a78bfa"}}, {"value": 4.2, "name": "Pre-A F/O", "itemStyle": {"color": "#ef4444"}}, {"value": 0.7, "name": "Scout", "itemStyle": {"color": "#6b7190"}}]
+  }]
+});
+
+echarts.init(document.getElementById('qc')).setOption({
+  tooltip:{trigger:'axis',...tt,axisPointer:{type:'shadow'},formatter:p=>'<b>'+p[0].axisValue+'</b><br/>$'+p[0].value.toFixed(1)+'M deployed'},
+  grid:{left:50,right:12,top:10,bottom:30},
+  xAxis:{type:'category',data:["Q2'24", "Q3'24", "Q4'24", "Q1'25", "Q2'25", "Q3'25", "Q4'25", "Q1'26", "Q2'26"],axisLabel:{color:'#6b7190',fontSize:10},axisLine:{lineStyle:{color:'#282d3e'}},axisTick:{show:false}},
+  yAxis:{type:'value',axisLabel:{color:'#6b7190',fontSize:10,formatter:'${value}M'},splitLine:{lineStyle:{color:'#1a1e2a'}},axisLine:{show:false}},
+  series:[{type:'bar',data:[6.5, 4.6, 4.5, 7.4, 18.7, 6.5, 36.6, 26.7, 7.6],
+    itemStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'#5b7fff'},{offset:1,color:'#4060cc'}]},borderRadius:[3,3,0,0]},
+    barWidth:'50%',
+    markLine:{data:[{type:'average',label:{formatter:'avg ${value}M',color:'#6b7190',fontSize:10},lineStyle:{color:'#6b7190',type:'dashed',width:1}}],symbol:'none'}
+  }]
+});
+
+window.addEventListener('resize',()=>{document.querySelectorAll('[_echarts_instance_]').forEach(e=>echarts.getInstanceByDom(e)?.resize())});
+
+// ── What-If Simulator Engine ──
+const BASE = {"core": {"actual": 53351807.76, "pipeline": 5000000, "budget": 60500000, "deals": 32, "target": 27}, "noncore": {"actual": 19714697, "pipeline": 1850000, "budget": 16600000, "deals": 41, "target": 22}, "wayfinder": {"actual": 5960498.43, "pipeline": 100000, "budget": 8000000, "deals": 60, "target": 180}, "scout": {"actual": 659998.11, "pipeline": 65000, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 1180132.19, "pipeline": 3009986.3600000003, "budget": 10500000}, "conc_initial": {"actual": 23299979.42, "pipeline": 5000000, "budget": 24000000, "deals": 12, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
+const BUD = {"fund_investable": 155000000, "core_unified": 60500000, "early_initial": 86100000, "early_followon": 10500000, "early_total": 96600000, "conc_total": 58400000, "initial_total": 110100000, "followon_total": 44900000};
+const LABELS = {core:'Core',noncore:'Non-core',wayfinder:'Wayfinder',scout:'Scout',prea_followon:'Pre-A Follow-on',conc_initial:'Conc Initial',conc_followon:'Conc Follow-on'};
+const COLORS = {core:'#5b7fff',noncore:'#f59e0b',wayfinder:'#a78bfa',scout:'#6b7190',prea_followon:'#ef4444',conc_initial:'#2dd4bf',conc_followon:'#14b8a6'};
+const BAR_IDS = {core:'core',noncore:'noncore',wayfinder:'wayfinder',scout:'scout',prea_followon:'prea',conc_initial:'conc_i',conc_followon:'conc_f'};
+
+let scenarios = [];
+
+function parseAmount(s) {
+  return parseInt(String(s).replace(/[^0-9]/g,'')) || 0;
+}
+
+function fmtM(v) {
+  if(Math.abs(v)>=1e6) return '$'+(v/1e6).toFixed(1)+'M';
+  if(Math.abs(v)>=1e3) return '$'+Math.round(v/1e3)+'K';
+  return '$'+v.toLocaleString();
+}
+
+function pctCol(p) {
+  if(p>=95) return p<=105?'var(--green)':'var(--red)';
+  if(p>=75) return 'var(--green)';
+  if(p>=50) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function addScenario() {
+  const type = document.getElementById('wif-type').value;
+  const amt = parseAmount(document.getElementById('wif-amount').value);
+  const count = parseInt(document.getElementById('wif-count').value) || 1;
+  if(amt<=0) return;
+  scenarios.push({type, amt, count});
+  recalculate();
+}
+
+function removeScenario(i) {
+  scenarios.splice(i,1);
+  recalculate();
+}
+
+function clearScenarios() {
+  scenarios = [];
+  recalculate();
+}
+
+function recalculate() {
+  // Sum what-if $ per bucket
+  const wif = {};
+  let totalWif = 0;
+  for(const k of Object.keys(BASE)) wif[k] = 0;
+  for(const s of scenarios) {
+    const total = s.amt * s.count;
+    wif[s.type] = (wif[s.type]||0) + total;
+    totalWif += total;
+  }
+
+  // Show/hide legend
+  document.getElementById('legend-whatif').classList.toggle('hidden', totalWif===0);
+
+  // Render scenario list
+  const listEl = document.getElementById('wif-list');
+  if(scenarios.length===0) {
+    listEl.innerHTML = '';
+    document.getElementById('wif-impact').style.display = 'none';
+  } else {
+    listEl.innerHTML = scenarios.map((s,i) =>
+      `<div class="wif-deal"><span><b>${s.count}x ${LABELS[s.type]}</b> at ${fmtM(s.amt)} each = <b>${fmtM(s.amt*s.count)}</b></span><button class="wif-rm" onclick="removeScenario(${i})">×</button></div>`
+    ).join('');
+  }
+
+  // Recompute each bucket
+  for(const [key, base] of Object.entries(BASE)) {
+    const bid = BAR_IDS[key];
+    const budget = base.budget;
+    const actual = base.actual;
+    const pipe = base.pipeline;
+    const wi = wif[key] || 0;
+    const deployed = actual + pipe + wi;
+    const p = budget ? (deployed/budget*100) : 0;
+    const col = pctCol(p);
+
+    // Update bar
+    const barEl = document.getElementById('bar-'+bid);
+    if(barEl) {
+      const actPct = budget ? Math.min(actual/budget*100,100) : 0;
+      const pipPct = budget ? Math.min(pipe/budget*100, 100-actPct) : 0;
+      const wiPct = budget ? Math.min(wi/budget*100, 100-actPct-pipPct) : 0;
+      let html = `<div class="bar-fill" style="width:${actPct.toFixed(1)}%;background:${col}"></div>`;
+      if(pipPct > 0) html += `<div class="bar-fill bar-pipeline" style="width:${pipPct.toFixed(1)}%;background:${col}"></div>`;
+      if(wiPct > 0) html += `<div class="bar-fill bar-whatif" style="width:${wiPct.toFixed(1)}%;background:${col}"></div>`;
+      barEl.innerHTML = html;
+    }
+
+    // Update percentage
+    const pctEl = document.getElementById('pct-'+bid);
+    if(pctEl) { pctEl.textContent = Math.round(p)+'%'; pctEl.style.color = col; }
+
+    // Update deployed text
+    const depEl = document.getElementById('dep-'+bid);
+    if(depEl) {
+      let parts = [];
+      parts.push(fmtM(actual)+' closed');
+      if(pipe > 0) parts.push(fmtM(pipe)+' pending');
+      if(wi > 0) parts.push(fmtM(wi)+' what-if');
+      depEl.textContent = parts.join(' + ');
+    }
+
+    // Update remaining text
+    const remEl = document.getElementById('rem-'+bid);
+    if(remEl) {
+      const diff = budget - deployed;
+      if(diff >= 0) { remEl.textContent = fmtM(diff)+' left'; remEl.style.color = ''; }
+      else { remEl.textContent = fmtM(Math.abs(diff))+' over'; remEl.style.color = 'var(--red)'; }
+    }
+  }
+
+  // Recompute rollups
+  const get = (k) => (BASE[k].actual + BASE[k].pipeline + (wif[k]||0));
+
+  const earlyInit = get('core') + get('noncore') + get('wayfinder') + get('scout');
+  const earlyFO = get('prea_followon');
+  const earlyTotal = earlyInit + earlyFO;
+  const earlyPct = BUD.early_total ? earlyTotal/BUD.early_total*100 : 0;
+  const concI = get('conc_initial');
+  const concF = get('conc_followon');
+  const concTotal = concI + concF;
+  const concPct = BUD.conc_total ? concTotal/BUD.conc_total*100 : 0;
+  const grandTotal = earlyTotal + concTotal;
+  const initialDep = earlyInit + concI;
+  const followonDep = earlyFO + concF;
+
+  // KPIs
+  const kd = document.getElementById('kpi-deployed');
+  const kr = document.getElementById('kpi-remaining');
+  const ki = document.getElementById('kpi-es');
+  const kf = document.getElementById('kpi-conc');
+  if(kd) kd.textContent = fmtM(grandTotal);
+  if(kr) { kr.textContent = fmtM(BUD.fund_investable - grandTotal); }
+
+  const remaining_pct = (100 - grandTotal/BUD.fund_investable*100).toFixed(1);
+  const krs = document.getElementById('kpi-remaining-sub');
+  if(krs) krs.textContent = remaining_pct+'% dry powder';
+
+  const kds = document.getElementById('kpi-deployed-sub');
+  if(kds) {
+    const totalActual = Object.values(BASE).reduce((s,b)=>s+b.actual,0);
+    const totalPipe = Object.values(BASE).reduce((s,b)=>s+b.pipeline,0);
+    let parts = [fmtM(totalActual)+' closed'];
+    if(totalPipe > 0) parts.push(fmtM(totalPipe)+' pending');
+    if(totalWif > 0) parts.push(fmtM(totalWif)+' what-if');
+    kds.textContent = parts.join(' + ');
+  }
+
+  if(ki) { ki.textContent = earlyPct.toFixed(1)+'%'; ki.style.color = pctCol(earlyPct); }
+  if(kf) { kf.textContent = concPct.toFixed(1)+'%'; kf.style.color = pctCol(concPct); }
+
+  const kis = document.getElementById('kpi-es-sub');
+  const kfs = document.getElementById('kpi-conc-sub');
+  if(kis) kis.textContent = fmtM(earlyTotal)+' of '+fmtM(BUD.early_total)+' deployed';
+  if(kfs) kfs.textContent = fmtM(concTotal)+' of '+fmtM(BUD.conc_total)+' deployed';
+
+  // Early stage header
+  const esP = document.getElementById('es-pct');
+  const esS = document.getElementById('es-sub');
+  if(esP) { esP.textContent = earlyPct.toFixed(1)+'%'; esP.style.color = pctCol(earlyPct); }
+  if(esS) esS.textContent = fmtM(earlyTotal)+' / '+fmtM(BUD.early_total);
+
+  const eiH = document.getElementById('es-init-hdr');
+  if(eiH) eiH.textContent = 'Initial Deploy — '+fmtM(earlyInit)+' / '+fmtM(BUD.early_initial)+' = '+(BUD.early_initial?earlyInit/BUD.early_initial*100:0).toFixed(1)+'%';
+
+  const efH = document.getElementById('es-fo-hdr');
+  if(efH) efH.textContent = 'Follow-on (flexible) — '+fmtM(earlyFO)+' / '+fmtM(BUD.early_followon)+' = '+(BUD.early_followon?earlyFO/BUD.early_followon*100:0).toFixed(1)+'%';
+
+  // Concentration header
+  const cP = document.getElementById('conc-pct');
+  const cS = document.getElementById('conc-sub');
+  if(cP) { cP.textContent = concPct.toFixed(1)+'%'; cP.style.color = pctCol(concPct); }
+  if(cS) cS.textContent = fmtM(concTotal)+' / '+fmtM(BUD.conc_total);
+
+  const ciH = document.getElementById('conc-init-hdr');
+  if(ciH) ciH.textContent = 'Initial Concentration — '+fmtM(concI)+' / '+fmtM(BASE.conc_initial.budget)+' = '+(BASE.conc_initial.budget?concI/BASE.conc_initial.budget*100:0).toFixed(1)+'%';
+
+  const cfH = document.getElementById('conc-fo-hdr');
+  if(cfH) cfH.textContent = 'Follow-on Concentration — '+fmtM(concF)+' / '+fmtM(BASE.conc_followon.budget)+' = '+(BASE.conc_followon.budget?concF/BASE.conc_followon.budget*100:0).toFixed(1)+'%';
+
+  // Effective runway
+  const coreRem = Math.max(0, BUD.core_unified - get('core'));
+  const preaRem = Math.max(0, BASE.prea_followon.budget - get('prea_followon'));
+  const runTotal = coreRem + preaRem;
+  const estDeals = runTotal > 0 ? Math.floor(runTotal/1800000) : 0;
+
+  const rt = document.getElementById('runway-total');
+  if(rt) rt.textContent = fmtM(runTotal);
+
+  const rb = document.getElementById('runway-bar');
+  if(rb && runTotal > 0) {
+    const cp = coreRem/runTotal*100;
+    const pp = preaRem/runTotal*100;
+    rb.innerHTML = `<div style="width:${cp.toFixed(1)}%;background:var(--blue)"></div><div style="width:${pp.toFixed(1)}%;background:var(--teal);opacity:0.7"></div>`;
+  } else if(rb) {
+    rb.innerHTML = '';
+  }
+
+  const rl = document.getElementById('runway-labels');
+  if(rl) rl.innerHTML = `<span>${fmtM(coreRem)} Remaining Core budget (incl. graduates)</span><span>${fmtM(preaRem)} Pre-A follow-on (flexible)</span>`;
+
+  const rn = document.getElementById('runway-note');
+  if(rn) rn.textContent = `At ~$1.8M avg core check, runway supports ~${estDeals} additional investments. Pre-A follow-on dollars (${fmtM(preaRem)}) can flex between follow-on investments and new initial core checks.`;
+
+  // Impact summary
+  if(totalWif > 0) {
+    const impEl = document.getElementById('wif-impact');
+    impEl.style.display = 'block';
+    impEl.innerHTML = `<b>Scenario impact:</b> +${fmtM(totalWif)} → total deployed <b>${fmtM(grandTotal)}</b> (${(grandTotal/BUD.fund_investable*100).toFixed(1)}% of investable). Effective core runway: <b>${fmtM(runTotal)}</b> (~${estDeals} more core deals).`;
+  }
+}
+
+// CSS helper
+document.head.insertAdjacentHTML('beforeend','<style>.hidden{display:none!important}</style>');
+</script>
+</body>
 </html>

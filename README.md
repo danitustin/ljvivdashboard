@@ -1,67 +1,24 @@
 # ljvivdashboard
 
-Interactive dashboard built with Vite + React + TypeScript, deployed to GitHub Pages.
+Live: **https://danitustin.github.io/ljvivdashboard/**
 
-Live: https://danitustin.github.io/ljvivdashboard/
+A faithful public copy of the LJV Fund IV Pacing Dashboard — the same view that lives inside Hyperagent, deployed as a single static `index.html` to GitHub Pages.
 
-## Stack
+## How it stays current
 
-- **Vite** (build + dev server)
-- **React 18 + TypeScript**
-- **Tailwind CSS** for styling
-- **Recharts** for charts
-- **GitHub Actions** for build + deploy to Pages
+The **LJV Pacing Bot** (a named agent inside Hyperagent) refreshes this dashboard on a schedule:
 
-## Local development
+1. Pulls live data from Airtable (`appscMNr3oqUVYo9w`, "All Investments" table) and Notion (pipeline database).
+2. Runs the `LJV Fund IV Pacing Dashboard` skill's `refresh_dashboard.py` to classify deals, apply the budget model, and generate a self-contained HTML page (ECharts + What-If Scenario Builder embedded).
+3. Pushes the generated HTML to this repo as `index.html`.
+4. GitHub Pages auto-deploys on push — the new dashboard is live within ~30 seconds.
 
-```bash
-nvm use            # uses Node 20 from .nvmrc
-npm install
-npm run dev        # http://localhost:5173/ljvivdashboard/
-```
+**Add an investment to Airtable** → next scheduled refresh → dashboard updates automatically.
 
-## Build
+## Manual refresh
 
-```bash
-npm run build      # outputs to dist/
-npm run preview    # serve the production build locally
-```
+Tell the LJV Pacing Bot inside Hyperagent: *"refresh the pacing dashboard."* It does the full pull → classify → publish flow.
 
-## Deploy
+## Why no build pipeline?
 
-Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the
-site and publishes `dist/` to GitHub Pages.
-
-**One-time setup after the first push:**
-
-1. Go to **Settings → Pages** in the repo.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-
-The workflow handles the rest.
-
-## Adding your data
-
-The starter loads `public/data/sample.json` via `src/lib/useDashboardData.ts`.
-To wire in real content from your Hyperagent project:
-
-1. Replace `public/data/sample.json` with your dataset (same shape, or update
-   the types in `src/lib/types.ts`).
-2. The `useDashboardData` hook fetches from `${BASE_URL}data/sample.json`, so
-   the Pages subpath is handled automatically.
-
-## Project layout
-
-```
-.
-├── .github/workflows/deploy.yml   # CI: build + deploy to Pages
-├── public/data/sample.json        # Sample dataset (swap for real data)
-├── src/
-│   ├── App.tsx                    # Dashboard shell
-│   ├── components/                # Sidebar, Header, StatCard, TrendChart
-│   ├── lib/                       # Data hook + types
-│   ├── index.css                  # Tailwind directives + base styles
-│   └── main.tsx                   # React entry
-├── index.html
-├── vite.config.ts                 # base: "/ljvivdashboard/"
-└── package.json
-```
+The dashboard is a single self-contained HTML file with everything inlined (styles, ECharts CDN, what-if JS). GitHub Pages serves it directly from `main / root`. No build step, no node_modules, no workflow yaml — the simplest possible setup.
