@@ -202,8 +202,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
     <div class="sub-hdr divider">Effective Core Runway</div>
 
     <div style="margin:12px 0">
-      <div style="font-size:24px;font-weight:700;color:var(--t)" id="runway-total">$8.6M</div>
-      <div style="font-size:11px;color:var(--tm)">effective capacity for new core checks</div>
+      <div style="font-size:24px;font-weight:700;color:var(--t)" id="runway-total">$4.1M</div>
+      <div style="font-size:11px;color:var(--tm)" id="runway-subtitle">effective capacity for new core checks (net of $4.5M in early-stage overages)</div>
     </div>
 
     <div style="height:12px;background:var(--s3);border-radius:6px;overflow:hidden;display:flex;margin-bottom:6px" id="runway-bar">
@@ -211,12 +211,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
       <div style="width:108.8%;background:var(--teal);opacity:0.7"></div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--td);margin-bottom:8px" id="runway-labels">
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--td);margin-bottom:4px" id="runway-labels">
       <span>$-752K Remaining Core budget (incl. graduates)</span>
       <span>$9.3M Pre-A follow-on (flexible)</span>
     </div>
 
-    <div class="note" id="runway-note">At ~$1.8M avg core check, runway supports ~4 additional investments. Pre-A follow-on dollars ($9.3M) can flex between follow-on investments and new initial core checks.</div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--red);margin-bottom:8px;" id="runway-overages">
+      <span>−$4.5M other early-stage overages (Non-core $4.5M)</span>
+    </div>
+
+    <div class="note" id="runway-note">At ~$1.8M avg core check, runway supports ~2 additional investments. Pre-A follow-on dollars ($9.3M) can flex between follow-on investments and new initial core checks. Budget overages in Non-core, Wayfinder, or Scout reduce this runway since all early-stage capital shares the same pool.</div>
   </div>
 
   <!-- CONCENTRATION -->
@@ -628,29 +632,59 @@ function recalculate() {
   const cfH = document.getElementById('conc-fo-hdr');
   if(cfH) cfH.textContent = 'Follow-on Concentration — '+fmtM(concF)+' / '+fmtM(BASE.conc_followon.budget)+' = '+(BASE.conc_followon.budget?concF/BASE.conc_followon.budget*100:0).toFixed(1)+'%';
 
-  // Effective runway
-  const coreRem = Math.max(0, BUD.core_unified - get('core'));
+  // Effective runway — net of overages in other early-stage buckets
+  const coreRem = BUD.core_unified - get('core');
   const preaRem = Math.max(0, BASE.prea_followon.budget - get('prea_followon'));
-  const runTotal = coreRem + preaRem;
+
+  // Overages from non-core, wayfinder, scout eat into runway
+  const ncOver = Math.max(0, get('noncore') - BASE.noncore.budget);
+  const wfOver = Math.max(0, get('wayfinder') - BASE.wayfinder.budget);
+  const scOver = Math.max(0, get('scout') - BASE.scout.budget);
+  const otherOverages = ncOver + wfOver + scOver;
+
+  const runGross = coreRem + preaRem;
+  const runTotal = Math.max(0, runGross - otherOverages);
   const estDeals = runTotal > 0 ? Math.floor(runTotal/1800000) : 0;
 
   const rt = document.getElementById('runway-total');
   if(rt) rt.textContent = fmtM(runTotal);
 
+  const rSub = document.getElementById('runway-subtitle');
+  if(rSub) rSub.textContent = 'effective capacity for new core checks' + (otherOverages > 0 ? ' (net of '+fmtM(otherOverages)+' in early-stage overages)' : '');
+
   const rb = document.getElementById('runway-bar');
-  if(rb && runTotal > 0) {
-    const cp = coreRem/runTotal*100;
-    const pp = preaRem/runTotal*100;
+  if(rb && runGross > 0) {
+    const cp = Math.max(0, coreRem)/runGross*100;
+    const pp = preaRem/runGross*100;
     rb.innerHTML = `<div style="width:${cp.toFixed(1)}%;background:var(--blue)"></div><div style="width:${pp.toFixed(1)}%;background:var(--teal);opacity:0.7"></div>`;
   } else if(rb) {
     rb.innerHTML = '';
   }
 
   const rl = document.getElementById('runway-labels');
-  if(rl) rl.innerHTML = `<span>${fmtM(coreRem)} Remaining Core budget (incl. graduates)</span><span>${fmtM(preaRem)} Pre-A follow-on (flexible)</span>`;
+  if(rl) rl.innerHTML = `<span>${fmtM(Math.max(0,coreRem))} Remaining Core budget (incl. graduates)</span><span>${fmtM(preaRem)} Pre-A follow-on (flexible)</span>`;
+
+  // Overage line
+  const ro = document.getElementById('runway-overages');
+  if(ro) {
+    if(otherOverages > 0) {
+      const parts = [];
+      if(ncOver > 0) parts.push('Non-core '+fmtM(ncOver));
+      if(wfOver > 0) parts.push('Wayfinder '+fmtM(wfOver));
+      if(scOver > 0) parts.push('Scout '+fmtM(scOver));
+      ro.innerHTML = `<span>−${fmtM(otherOverages)} other early-stage overages (${parts.join(', ')})</span>`;
+      ro.style.display = '';
+    } else {
+      ro.style.display = 'none';
+    }
+  }
 
   const rn = document.getElementById('runway-note');
-  if(rn) rn.textContent = `At ~$1.8M avg core check, runway supports ~${estDeals} additional investments. Pre-A follow-on dollars (${fmtM(preaRem)}) can flex between follow-on investments and new initial core checks.`;
+  if(rn) {
+    let note = `At ~$1.8M avg core check, runway supports ~${estDeals} additional investments. Pre-A follow-on dollars (${fmtM(preaRem)}) can flex between follow-on investments and new initial core checks.`;
+    if(otherOverages > 0) note += ' Budget overages in Non-core, Wayfinder, or Scout reduce this runway since all early-stage capital shares the same pool.';
+    rn.textContent = note;
+  }
 
   // Impact summary
   if(totalWif > 0) {
