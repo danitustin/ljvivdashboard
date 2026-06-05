@@ -91,7 +91,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
   <h1>LJV Fund IV — Portfolio Construction Pacing</h1>
   <div class="meta">
     <span>$181.8M Committed</span><span>~$155M Investable</span><span>Vintage 2024</span>
-    <span>As of June 03, 2026</span><span>Source: Airtable + Notion (live)</span>
+    <span>As of June 04, 2026</span><span>Source: Airtable + Notion (live)</span>
   </div>
 </div>
 
@@ -148,15 +148,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
       <div style="text-align:right"><div class="card-pct" id="es-pct" style="color:var(--green)">90.6%</div><div class="card-sub" id="es-sub">$87.5M / $96.6M</div></div>
     </div>
 
-    <div class="sub-hdr" id="es-init-hdr">Initial Deploy — $86.0M / $86.1M = 99.9%</div>
+    <div class="sub-hdr" id="es-init-hdr">Initial Deploy — $85.8M / $86.1M = 99.6%</div>
 
     <div class="row" id="row-core">
-      <div class="row-label"><div class="row-name">Core</div><div class="row-detail">33/27 deals · $60.5M budget</div></div>
+      <div class="row-label"><div class="row-name">Core</div><div class="row-detail">32/27 deals · $60.5M budget</div></div>
       <div class="row-bars">
-        <div class="row-stats"><span id="dep-core">$55.6M closed + $3.0M pending</span><span id="rem-core" >$1.9M left</span></div>
-        <div class="bar" id="bar-core"><div class="bar-fill" style="width:91.8%;background:var(--green)"></div><div class="bar-fill bar-pipeline" style="width:5.0%;background:var(--green)"></div></div>
+        <div class="row-stats"><span id="dep-core">$55.3M closed + $3.0M pending</span><span id="rem-core" >$2.2M left</span></div>
+        <div class="bar" id="bar-core"><div class="bar-fill" style="width:91.4%;background:var(--green)"></div><div class="bar-fill bar-pipeline" style="width:5.0%;background:var(--green)"></div></div>
       </div>
-      <div class="row-pct" id="pct-core" style="color:var(--green)">97%</div>
+      <div class="row-pct" id="pct-core" style="color:var(--green)">96%</div>
     </div>
 
     <div class="row" id="row-noncore">
@@ -187,15 +187,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
     </div>
 
     <!-- Follow-on -->
-    <div class="sub-hdr divider" id="es-fo-hdr">Follow-on (flexible) — $1.5M / $10.5M = 14.6%</div>
+    <div class="sub-hdr divider" id="es-fo-hdr">Follow-on (flexible) — $1.8M / $10.5M = 17.0%</div>
 
     <div class="row" id="row-prea">
-      <div class="row-label"><div class="row-name">Pre-A Follow-on</div><div class="row-detail">7 deals · $10.5M</div></div>
+      <div class="row-label"><div class="row-name">Pre-A Follow-on</div><div class="row-detail">8 deals · $10.5M</div></div>
       <div class="row-bars">
-        <div class="row-stats"><span id="dep-prea">$1.5M deployed</span><span id="rem-prea" >$9.0M left</span></div>
-        <div class="bar" id="bar-prea"><div class="bar-fill" style="width:14.6%;background:var(--red)"></div></div>
+        <div class="row-stats"><span id="dep-prea">$1.8M deployed</span><span id="rem-prea" >$8.7M left</span></div>
+        <div class="bar" id="bar-prea"><div class="bar-fill" style="width:17.0%;background:var(--red)"></div></div>
       </div>
-      <div class="row-pct" id="pct-prea" style="color:var(--red)">15%</div>
+      <div class="row-pct" id="pct-prea" style="color:var(--red)">17%</div>
     </div>
 
     <!-- Effective Core Runway -->
@@ -207,16 +207,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
     </div>
 
     <div style="height:12px;background:var(--s3);border-radius:6px;overflow:hidden;display:flex;margin-bottom:6px" id="runway-bar">
-      <div style="width:17.8%;background:var(--blue)"></div>
-      <div style="width:82.2%;background:var(--teal);opacity:0.7"></div>
+      <div style="width:20.1%;background:var(--blue)"></div>
+      <div style="width:79.9%;background:var(--teal);opacity:0.7"></div>
     </div>
 
     <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--td);margin-bottom:8px" id="runway-labels">
-      <span>$1.9M Remaining Core budget (incl. graduates)</span>
-      <span>$9.0M Pre-A follow-on (flexible)</span>
+      <span>$2.2M Remaining Core budget (incl. graduates)</span>
+      <span>$8.7M Pre-A follow-on (flexible)</span>
     </div>
 
-    <div class="note" id="runway-note">At ~$1.8M avg core check, runway supports ~6 additional investments. Pre-A follow-on dollars ($9.0M) can flex between follow-on investments and new initial core checks.</div>
+    <div class="note" id="runway-note">At ~$1.8M avg core check, runway supports ~6 additional investments. Pre-A follow-on dollars ($8.7M) can flex between follow-on investments and new initial core checks.</div>
   </div>
 
   <!-- CONCENTRATION -->
@@ -361,7 +361,7 @@ echarts.init(document.getElementById('tc')).setOption({
     itemStyle:{borderRadius:4,borderColor:'#141720',borderWidth:2},
     label:{color:'#e6e8ee',fontSize:10,formatter:'{b}\n${c}M'},
     labelLine:{lineStyle:{color:'#3a3d4a'}},
-    data:[{"value": 58.6, "name": "Core", "itemStyle": {"color": "#5b7fff"}}, {"value": 36.0, "name": "Concentration", "itemStyle": {"color": "#2dd4bf"}}, {"value": 20.6, "name": "Non-core", "itemStyle": {"color": "#f59e0b"}}, {"value": 15.0, "name": "Conc Follow-on", "itemStyle": {"color": "#14b8a6"}}, {"value": 6.2, "name": "Wayfinder", "itemStyle": {"color": "#a78bfa"}}, {"value": 1.5, "name": "Pre-A F/O", "itemStyle": {"color": "#ef4444"}}, {"value": 0.7, "name": "Scout", "itemStyle": {"color": "#6b7190"}}]
+    data:[{"value": 58.3, "name": "Core", "itemStyle": {"color": "#5b7fff"}}, {"value": 36.0, "name": "Concentration", "itemStyle": {"color": "#2dd4bf"}}, {"value": 20.6, "name": "Non-core", "itemStyle": {"color": "#f59e0b"}}, {"value": 15.0, "name": "Conc Follow-on", "itemStyle": {"color": "#14b8a6"}}, {"value": 6.2, "name": "Wayfinder", "itemStyle": {"color": "#a78bfa"}}, {"value": 1.8, "name": "Pre-A F/O", "itemStyle": {"color": "#ef4444"}}, {"value": 0.7, "name": "Scout", "itemStyle": {"color": "#6b7190"}}]
   }]
 });
 
@@ -380,7 +380,7 @@ echarts.init(document.getElementById('qc')).setOption({
 window.addEventListener('resize',()=>{document.querySelectorAll('[_echarts_instance_]').forEach(e=>echarts.getInstanceByDom(e)?.resize())});
 
 // ── What-If Simulator Engine ──
-const BASE = {"core": {"actual": 55551807.419999994, "pipeline": 3000000, "budget": 60500000, "deals": 33, "target": 27}, "noncore": {"actual": 19714697, "pipeline": 850000, "budget": 16600000, "deals": 39, "target": 22}, "wayfinder": {"actual": 6160498.43, "pipeline": 0, "budget": 8000000, "deals": 61, "target": 180}, "scout": {"actual": 674998.11, "pipeline": 50000, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 1530125.26, "pipeline": 0, "budget": 10500000}, "conc_initial": {"actual": 25959973.580000002, "pipeline": 10000000, "budget": 24000000, "deals": 14, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
+const BASE = {"core": {"actual": 55301807.419999994, "pipeline": 3000000, "budget": 60500000, "deals": 32, "target": 27}, "noncore": {"actual": 19714697, "pipeline": 850000, "budget": 16600000, "deals": 39, "target": 22}, "wayfinder": {"actual": 6160498.43, "pipeline": 0, "budget": 8000000, "deals": 61, "target": 180}, "scout": {"actual": 674998.11, "pipeline": 50000, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 1780125.26, "pipeline": 0, "budget": 10500000}, "conc_initial": {"actual": 25959973.580000002, "pipeline": 10000000, "budget": 24000000, "deals": 14, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
 const BUD = {"fund_investable": 155000000, "core_unified": 60500000, "early_initial": 86100000, "early_followon": 10500000, "early_total": 96600000, "conc_total": 58400000, "initial_total": 110100000, "followon_total": 44900000};
 const LABELS = {core:'Core',noncore:'Non-core',wayfinder:'Wayfinder',scout:'Scout',prea_followon:'Pre-A Follow-on',conc_initial:'Conc Initial',conc_followon:'Conc Follow-on'};
 const COLORS = {core:'#5b7fff',noncore:'#f59e0b',wayfinder:'#a78bfa',scout:'#6b7190',prea_followon:'#ef4444',conc_initial:'#2dd4bf',conc_followon:'#14b8a6'};
