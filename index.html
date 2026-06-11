@@ -91,7 +91,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
   <h1>LJV Fund IV — Portfolio Construction Pacing</h1>
   <div class="meta">
     <span>$181.8M Committed</span><span>~$155M Investable</span><span>Vintage 2024</span>
-    <span>As of June 09, 2026</span><span>Source: Airtable + Notion (live)</span>
+    <span>As of June 11, 2026</span><span>Source: Airtable + Notion (live)</span>
   </div>
 </div>
 
@@ -285,7 +285,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
 
   <!-- Status chips -->
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
-    <span class="pipe-chip" style="border-color:#f59e0b;color:#f59e0b">Awaiting docs · 2</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">Not started · 1</span><span class="pipe-chip" style="border-color:#ef4444;color:#ef4444">On Hold · 4</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">TS sent · 1</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">TS signed · 1</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">Legal work · 2</span>
+    <span class="pipe-chip" style="border-color:#34d399;color:#34d399">Docs signed · 1</span><span class="pipe-chip" style="border-color:#34d399;color:#34d399">Vector prep wire · 1</span><span class="pipe-chip" style="border-color:#5b7fff;color:#5b7fff">Legal negotiations · 1</span><span class="pipe-chip" style="border-color:#f59e0b;color:#f59e0b">Awaiting docs · 2</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">Not started · 1</span><span class="pipe-chip" style="border-color:#ef4444;color:#ef4444">On Hold · 3</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">TS sent · 1</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">TS signed · 1</span><span class="pipe-chip" style="border-color:#6b7190;color:#6b7190">Legal work · 1</span>
   </div>
 
   <!-- Deal table -->
@@ -312,7 +312,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
         <div class="pipe-name">Honcho</div>
         <div class="pipe-type">Core</div>
         <div class="pipe-amt">$3.0M</div>
-        <div class="pipe-status" style="color:#ef4444">On Hold</div>
+        <div class="pipe-status" style="color:#6b7190">TS signed</div>
       </div>
       <div class="pipe-row">
         <div class="pipe-name">Lucentia</div>
@@ -380,7 +380,7 @@ echarts.init(document.getElementById('qc')).setOption({
 window.addEventListener('resize',()=>{document.querySelectorAll('[_echarts_instance_]').forEach(e=>echarts.getInstanceByDom(e)?.resize())});
 
 // ── What-If Simulator Engine ──
-const BASE = {"core": {"actual": 55301807.419999994, "pipeline": 3000000, "budget": 60500000, "deals": 32, "target": 27}, "noncore": {"actual": 19714697, "pipeline": 850000, "budget": 16600000, "deals": 39, "target": 22}, "wayfinder": {"actual": 6160498.43, "pipeline": 0, "budget": 8000000, "deals": 61, "target": 180}, "scout": {"actual": 674998.11, "pipeline": 50000, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 1780125.26, "pipeline": 0, "budget": 10500000}, "conc_initial": {"actual": 25959973.580000002, "pipeline": 10000000, "budget": 24000000, "deals": 14, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
+const BASE = {"core": {"actual": 55301807.419999994, "pipeline": 2999998.57, "budget": 60500000, "deals": 32, "target": 27}, "noncore": {"actual": 19714697, "pipeline": 850000, "budget": 16600000, "deals": 39, "target": 22}, "wayfinder": {"actual": 6160498.43, "pipeline": 0, "budget": 8000000, "deals": 61, "target": 180}, "scout": {"actual": 674998.11, "pipeline": 50000, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 1780125.26, "pipeline": 0, "budget": 10500000}, "conc_initial": {"actual": 25959973.580000002, "pipeline": 10000000, "budget": 24000000, "deals": 14, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
 const BUD = {"fund_investable": 155000000, "core_unified": 60500000, "early_initial": 86100000, "early_followon": 10500000, "early_total": 96600000, "conc_total": 58400000, "initial_total": 110100000, "followon_total": 44900000};
 const LABELS = {core:'Core',noncore:'Non-core',wayfinder:'Wayfinder',scout:'Scout',prea_followon:'Pre-A Follow-on',conc_initial:'Conc Initial',conc_followon:'Conc Follow-on'};
 const COLORS = {core:'#5b7fff',noncore:'#f59e0b',wayfinder:'#a78bfa',scout:'#6b7190',prea_followon:'#ef4444',conc_initial:'#2dd4bf',conc_followon:'#14b8a6'};
