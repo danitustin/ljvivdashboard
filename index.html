@@ -229,7 +229,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
     <div class="sub-hdr" id="conc-init-hdr">Initial Concentration — $8.0M / $24.0M = 33.3%</div>
 
     <div class="row" id="row-conc_i">
-      <div class="row-label"><div class="row-name">Initial</div><div class="row-detail">13/10 deals · $24.0M</div></div>
+      <div class="row-label"><div class="row-name">Initial</div><div class="row-detail">14/10 deals · $24.0M</div></div>
       <div class="row-bars">
         <div class="row-stats"><span id="dep-conc_i">$3.0M closed + $5.0M pending</span><span id="rem-conc_i" >$16.0M left</span></div>
         <div class="bar" id="bar-conc_i"><div class="bar-fill" style="width:12.5%;background:var(--red)"></div><div class="bar-fill bar-pipeline" style="width:20.8%;background:var(--red)"></div></div>
@@ -256,6 +256,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
         <div class="conc-item"><span>Substrate</span><span>$18.0M</span></div>
         <div class="conc-item"><span>OuterSignal</span><span>$5.0M</span></div>
         <div class="conc-item"><span>Forage</span><span>$0</span></div>
+        <div class="conc-item"><span>Solcoa</span><span>$0</span></div>
         <div class="conc-item"><span>General Matter</span><span>$0</span></div>
         <div class="conc-item"><span>Levels Health</span><span>$0</span></div>
         <div class="conc-item"><span>OwnWell, Inc.</span><span>$0</span></div>
@@ -373,7 +374,7 @@ echarts.init(document.getElementById('qc')).setOption({
 window.addEventListener('resize',()=>{document.querySelectorAll('[_echarts_instance_]').forEach(e=>echarts.getInstanceByDom(e)?.resize())});
 
 // ── What-If Simulator Engine ──
-const BASE = {"core": {"actual": 0, "pipeline": 0, "budget": 60500000, "deals": 32, "target": 27}, "noncore": {"actual": 0, "pipeline": 850000, "budget": 16600000, "deals": 39, "target": 22}, "wayfinder": {"actual": 0, "pipeline": 0, "budget": 8000000, "deals": 61, "target": 180}, "scout": {"actual": 0, "pipeline": 0, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 0, "pipeline": 950000, "budget": 10500000}, "conc_initial": {"actual": 3000000, "pipeline": 5000000, "budget": 24000000, "deals": 13, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
+const BASE = {"core": {"actual": 0, "pipeline": 0, "budget": 60500000, "deals": 32, "target": 27}, "noncore": {"actual": 0, "pipeline": 850000, "budget": 16600000, "deals": 39, "target": 22}, "wayfinder": {"actual": 0, "pipeline": 0, "budget": 8000000, "deals": 61, "target": 180}, "scout": {"actual": 0, "pipeline": 0, "budget": 1000000, "deals": 35, "target": 50}, "prea_followon": {"actual": 0, "pipeline": 950000, "budget": 10500000}, "conc_initial": {"actual": 3000000, "pipeline": 5000000, "budget": 24000000, "deals": 14, "target": 10}, "conc_followon": {"actual": 15000000, "pipeline": 0, "budget": 34400000}};
 const BUD = {"fund_investable": 155000000, "core_unified": 60500000, "early_initial": 86100000, "early_followon": 10500000, "early_total": 96600000, "conc_total": 58400000, "initial_total": 110100000, "followon_total": 44900000};
 const LABELS = {core:'Core',noncore:'Non-core',wayfinder:'Wayfinder',scout:'Scout',prea_followon:'Pre-A Follow-on',conc_initial:'Conc Initial',conc_followon:'Conc Follow-on'};
 const COLORS = {core:'#5b7fff',noncore:'#f59e0b',wayfinder:'#a78bfa',scout:'#6b7190',prea_followon:'#ef4444',conc_initial:'#2dd4bf',conc_followon:'#14b8a6'};
